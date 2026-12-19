@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360" role="img" aria-labelledby="title">
+  <title id="title">Ilustrasi rompi navy tampak depan</title>
+  <defs>
+    <linearGradient id="navy">
+      <stop stop-color="#1a283b"/>
+      <stop offset=".29" stop-color="#344b65"/>
+      <stop offset=".53" stop-color="#293d55"/>
+      <stop offset="1" stop-color="#152235"/>
+    </linearGradient>
+    <linearGradient id="trim" x2="1" y2="1">
+      <stop stop-color="#465d76"/>
+      <stop offset="1" stop-color="#162437"/>
+    </linearGradient>
+    <pattern id="rib" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="#1b293d"/>
+      <path d="M1 0v4" stroke="#617287" stroke-opacity=".45"/>
+    </pattern>
+    <radialGradient id="shadow">
+      <stop stop-color="#122038" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#122038" stop-opacity="0"/>
+    </radialGradient>
+    <g id="side">
+      <path d="M158 68l7-3q11 61-21 93l-6-5q28-27 20-85Z" fill="url(#rib)"/>
+      <path d="m177 58 18-5q6 12 25 16v36q-31-11-43-47Z" fill="url(#trim)"/>
+      <path d="m161 90 39-19 2 3-40 20Z" fill="#c5c8ca" stroke="none"/>
+      <path d="M162 127h44v53l-6 6h-32l-6-6Z" fill="#30455e"/>
+      <path d="M161 126h46v19l-5 5h-36l-5-5Z" fill="url(#trim)"/>
+      <path d="M179 186h10v7h-10Z" fill="#30455e"/>
+      <path d="M177 192h14v3a7 7 0 0 1-14 0Z" fill="none" stroke-width="2"/>
+      <path d="M171 96q2 38-22 63v127M165 152v26l5 5h28l5-5v-25" fill="none" stroke="#8796a7" stroke-opacity=".65" stroke-width=".85" stroke-dasharray="2 3"/>
+    </g>
+  </defs>
+  <ellipse cx="220" cy="324" rx="157" ry="17" fill="url(#shadow)"/>
+  <g stroke="#101a2a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m177 58 18-5q7 12 25 16 18-4 25-16l18 5 19 10q-8 58 20 85l-5 143q-77 12-154 0l-5-143q28-27 20-85Z" fill="url(#navy)"/>
+    <use href="#side"/>
+    <use href="#side" transform="translate(440 0) scale(-1 1)"/>
+    <path d="M146 290q74 12 148 0" fill="none" stroke="#8796a7" stroke-opacity=".65" stroke-width=".85" stroke-dasharray="2 3"/>
+    <path d="M192 68l-2-26q30-14 60 0l-2 26q-16 11-28 11t-28-11Z" fill="url(#trim)"/>
+    <path d="M191 45q29-12 58 0-9 10-29 10t-29-10Z" fill="#d4d8dd"/>
+    <path d="M215 65h10v233h-10Z" fill="#172438"/>
+    <path d="M220 65v233" fill="none" stroke="#a4a8ae" stroke-width="2" stroke-dasharray="1 2" stroke-linecap="butt"/>
+    <path d="M217 72h6l1 13h-8Z" fill="#a4a8ae"/>
+    <path d="M219 82h2" stroke-width="1"/>
+  </g>
+</svg>

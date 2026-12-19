@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets';
+import { products } from '../catalog';
+import { modelImage } from '../product-images';
+
+const mockups: Partial<Record<string, readonly [string, number, number, number]>> = {
+  kaos: ['regular', 4, 80, 426],
+  polo: ['polo', 15, 103, 471],
+  kemeja: ['formal', 30, 103, 492],
+  pdh: ['pdh', 20, 185, 1024],
+  jaket: ['harrington', 20, 178, 1051],
+  jersey: ['jersey', 18, 103, 447],
+  rompi: ['rompi', 11, 91, 432],
+};
+const pieces = products.map(product => {
+  const mockup = mockups[product.id];
+  if (!mockup) throw new Error(`Mockup rak tidak ditemukan: ${product.id}`);
+  const [model, top, collar, hem] = mockup;
+  const image = modelImage(model);
+  if (!image || !product.models.some(([id]) => id === model)) throw new Error(`Model atau mockup rak tidak ditemukan: ${product.id}`);
+  const height = hem - collar;
+  return { product, image, scale: image.width / height, inset: top / height };
+});
+---
+
+<section class="section collection-rack" data-rack aria-labelledby="collection-rack-title">
+  <div class="container">
+    <div class="rack-heading">
+      <div>
+        <p class="eyebrow">01 / Katalog</p>
+        <h2 id="collection-rack-title">Pilih <em>potongan.</em></h2>
+      </div>
+      <div class="rack-actions">
+        <a class="button secondary" href="/katalog/">Lihat Katalog <span aria-hidden="true">&#8599;</span></a>
+        <div class="rack-arrows" data-rack-arrows hidden>
+          <button type="button" data-step="-1" aria-label="Geser rak ke kiri" aria-controls="collection-rack-scroll"><span aria-hidden="true">&#8592;</span></button>
+          <button type="button" data-step="1" aria-label="Geser rak ke kanan" aria-controls="collection-rack-scroll"><span aria-hidden="true">&#8594;</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="rack-frame">
+      <div class="rack-scroll" id="collection-rack-scroll" data-rack-scroll>
+        <ul class="rack-list" role="list">
+          {pieces.map(({ product, image, scale, inset }) => (
+            <li>
+              <a class="rack-choice" data-rack-choice href={`/katalog/${product.id}/`}>
+                <span class="rack-art" aria-hidden="true">
+                  <span class="rack-preview" style={`--mockup-scale:${scale};--mockup-inset:${inset}`}>
+                    <Image src={image} width={360} format="webp" quality={90} alt="" draggable="false" loading="lazy" decoding="async" />
+                  </span>
+                </span>
+                <span class="rack-label"><small aria-hidden="true">{product.number}</small>{product.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <span class="rack-status" data-rack-status role="status"></span>
+    {products.map((product, i) => (
+      <article class="rack-detail" id={`collection-rack-${product.id}`} data-rack-detail hidden={i !== 0}>
+        <div>
+          <p class="eyebrow">Lembar koleksi / {product.number}</p>
+          <h3>{product.name}</h3>
+        </div>
+        <div>
+          <p>{product.description}</p>
+          <p class="rack-models">{product.models.map(([, name]) => name).join(' · ')}</p>
+        </div>
+        <a class="rack-link" href={`/katalog/${product.id}/`}>Lihat katalog {product.name} <span aria-hidden="true">&#8599;</span></a>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { mountRack } from '../rack';
+
+  document.querySelectorAll<HTMLElement>('[data-rack]').forEach(mountRack);
+</script>
+
+<style>
+  .collection-rack { padding-block: clamp(1.75rem, 3.2vw, 2.75rem); }
+  .rack-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem; margin-bottom: 1.5rem; }
+  .rack-heading h2 { margin-top: .35rem; color: var(--navy); font-size: clamp(2rem, 3.8vw, 3.35rem); }
+  .rack-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+  .rack-arrows { display: flex; gap: .35rem; }
+  .rack-arrows[hidden], .rack-detail[hidden] { display: none; }
+  .rack-arrows button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--navy); font-size: 1.15rem; transition: border-color 140ms ease, background-color 140ms ease; }
+  .rack-arrows button:not([aria-disabled='true']):hover { border-color: var(--navy); background: #f6f8fc; }
+  .rack-arrows button[aria-disabled='true'] { color: var(--muted); opacity: .45; cursor: default; }
+  .rack-frame { position: relative; }
+  .rack-scroll { --tile-width: clamp(9.75rem, 17vw, 11.25rem); --garment-height: clamp(7.75rem, 14vw, 9.5rem); --rail: .65rem; --rack-sway: 0deg; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none; padding-top: .25rem; }
+  .rack-scroll::-webkit-scrollbar { display: none; }
+  .rack-list { position: relative; display: flex; width: max-content; min-width: 100%; padding: 0; margin: 0; list-style: none; user-select: none; }
+  .rack-list::before { content: ''; position: absolute; inset: var(--rail) 0 auto; height: 3px; border-radius: 999px; background: linear-gradient(to bottom, #63748f 0%, #1d3563 45%, #092d70 100%); }
+  .rack-list :global(.rack-choice) { display: block; padding: 0; width: var(--tile-width); border: 0; background: transparent; color: var(--ink); text-align: center; text-decoration: none; }
+  .rack-list :global(button.rack-choice) { cursor: grab; }
+  .rack-list :global(button.rack-choice:active) { cursor: grabbing; }
+  .rack-list :global(.rack-choice:focus-visible) { outline-offset: -3px; }
+  .rack-art { position: relative; display: block; height: calc(var(--garment-height) * 1.32 + 1.25rem); }
+  .rack-preview { position: absolute; inset: var(--rail) 0 auto; transform-origin: 50% 0; transform: rotate(var(--rack-sway, 0deg)); transition: transform .36s cubic-bezier(.22, 1, .36, 1), opacity .22s ease; opacity: .88; }
+  .rack-preview img { position: absolute; z-index: 1; left: 50%; top: calc(100% - var(--garment-height) * var(--mockup-inset)); width: calc(var(--garment-height) * var(--mockup-scale)); max-width: none; height: auto; transform: translateX(-50%); pointer-events: none; }
+  .rack-list :global(.rack-choice:hover) .rack-preview { opacity: 1; animation: hanger-sway .95s cubic-bezier(.22, 1, .36, 1); }
+  .rack-list :global(.rack-choice[aria-pressed='true']) .rack-preview { opacity: 1; transform: translateY(.25rem) scale(1.045) rotate(var(--rack-sway, 0deg)); }
+  .rack-label { display: flex; align-items: center; justify-content: center; gap: .45rem; padding: .6rem .2rem; min-height: 44px; border-bottom: 2px solid transparent; font-size: .88rem; font-weight: 650; color: var(--muted); transition: color 160ms ease, border-color 160ms ease; }
+  .rack-label small { color: var(--muted); font: .75rem monospace; font-variant-numeric: tabular-nums; opacity: .75; }
+  .rack-list :global(.rack-choice[aria-pressed='true']) .rack-label { color: var(--navy); border-bottom-color: var(--navy); }
+  .rack-list :global(.rack-choice[aria-pressed='true']) .rack-label small { color: var(--blue); opacity: 1; }
+  .rack-list :global(.rack-choice:hover) .rack-label { color: var(--navy); }
+  .rack-detail { display: grid; grid-template-columns: minmax(9.5rem, 1fr) minmax(0, 2fr) auto; align-items: center; gap: .65rem 1.5rem; padding: 1.35rem 0; border-bottom: 1px solid var(--line); }
+  .rack-detail h3 { margin-top: .25rem; color: var(--navy); }
+  .rack-detail p:not(.eyebrow) { color: var(--muted); }
+  .rack-models { margin-top: .35rem; color: var(--ink) !important; font-size: .86rem; font-weight: 500; }
+  .rack-link { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; width: fit-content; color: var(--navy); text-underline-offset: .25em; font-size: .88rem; font-weight: 700; }
+  .rack-link:hover { color: var(--blue); }
+  .rack-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @keyframes hanger-sway {
+    0% { transform: rotate(0deg); }
+    24% { transform: rotate(2.4deg); }
+    52% { transform: rotate(-1.5deg); }
+    78% { transform: rotate(.65deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @media (max-width: 720px) { .rack-detail { grid-template-columns: 1fr; align-items: start; } }
+  @media (prefers-reduced-motion: reduce) {
+    .rack-preview { transition: none; animation: none !important; }
+  }
+</style>

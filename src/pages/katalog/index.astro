@@ -1,0 +1,102 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import { products } from '../../catalog';
+import { mockup } from '../../mockups';
+import { cardImage, categoryImage } from '../../product-images';
+import kain from '../../../Gaya Design Joejahit/Kain 1.png';
+---
+
+<Layout title="Katalog Pakaian Custom | Joejahit" description="Jelajahi model kaos, polo, kemeja, PDH & Workshirt, jaket, jersey, dan rompi custom Joejahit.">
+  <section class="catalog-hero page-hero-with-fabric">
+    <Image class="page-hero-fabric" src={kain} alt="" format="webp" width={960} widths={[480, 960]} sizes="(max-width: 720px) 100vw, 40vw" loading="eager" />
+    <div class="container">
+      <header class="intro">
+        <p class="eyebrow">Katalog Joejahit</p>
+        <h1>Pakaian custom.<br /><em>Mulai dari model.</em></h1>
+        <p>Pilih kategori sesuai kebutuhan tim, komunitas, atau acara. Lihat potongan, pilihan bahan, dan detail yang bisa disesuaikan sebelum meminta penawaran.</p>
+      </header>
+    </div>
+  </section>
+
+  <section class="catalog-body">
+    <div class="container">
+      <ul class="catalog-grid" aria-label="Kategori pakaian">
+        {products.map(({ id, name, number, use, description, models }) => {
+          const image = categoryImage(id);
+          return (
+            <li>
+              <a class="card category" href={`/katalog/${id}/`}>
+                <div class="cover">
+                  <p class="eyebrow"><span>{number}</span><span>{use}</span></p>
+                  <div class="cover-frame">
+                    {image ? (
+                      <Image src={image} alt="" {...cardImage(image)} />
+                    ) : (
+                      <img src={mockup(models[0][0])} alt="" width="440" height="360" loading="lazy" />
+                    )}
+                  </div>
+                  {!image && <span class="illustration">Ilustrasi model</span>}
+                </div>
+                <div class="summary">
+                  <h2>{name}</h2>
+                  <p>{description}</p>
+                  <span class="category-link">Lihat {models.length} model <span aria-hidden="true">→</span></span>
+                </div>
+              </a>
+            </li>
+          );
+        })}
+
+        <li class="catalog-cta-item">
+          <div class="catalog-cta">
+            <p class="eyebrow">Konsultasi custom</p>
+            <h2>Butuh model khusus atau kombinasi <em>bahan?</em></h2>
+            <p>Belum menemukan potongan yang tepat, atau ingin menggabungkan detail warna dan saku tersendiri? Tim Joejahit siap bantu dari nol.</p>
+            <div class="cta-actions">
+              <a class="button" href="/penawaran/">Minta penawaran <span aria-hidden="true">↗</span></a>
+              <a class="button secondary" href="/studio/">Coba Studio Desain</a>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .catalog-hero { display: flex; align-items: center; min-height: clamp(14.5rem, 22vw, 18.5rem); padding-block: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.25rem, 2.5vw, 2rem); background: var(--white); }
+  .intro { display: grid; gap: .75rem; }
+  h1 { font-size: clamp(2.65rem, 6.5vw, 5.25rem); letter-spacing: -.045em; line-height: .99; margin: 0; color: var(--navy); }
+  h1 em { color: var(--navy); font-weight: 500; }
+  .intro > p:last-child { color: var(--muted); max-width: 54ch; }
+  .catalog-body { padding-block: clamp(1.25rem, 2.5vw, 2rem) clamp(3rem, 6vw, 4.5rem); background: transparent; }
+  .catalog-grid { display: grid; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
+  .category { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 4px; text-decoration: none; }
+  .category:hover { border-color: var(--navy); }
+  .category:hover .category-link, .category:focus-visible .category-link { text-decoration: underline; }
+  .cover { position: relative; background: #f3f6fb; padding: 1rem; border-bottom: 1px solid var(--line); }
+  .cover p { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+  .cover p span:first-child { background: var(--navy); color: var(--white); border-radius: .25rem; padding: .15rem .45rem; }
+  .cover-frame { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 4 / 3; margin-top: .5rem; overflow: hidden; }
+  .cover-frame img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+  .illustration { position: absolute; bottom: .75rem; left: 1rem; background: var(--white); color: var(--navy); border: 1px solid var(--line); border-radius: .25rem; padding: .15rem .45rem; font-size: .75rem; }
+  .summary { display: flex; flex: 1; flex-direction: column; padding: 1.25rem; background: var(--white); }
+  h2 { font-size: 1.65rem; color: var(--navy); }
+  .summary p { color: var(--muted); margin: .4rem 0 1.2rem; }
+  .category-link { display: flex; justify-content: space-between; gap: .5rem; margin-top: auto; color: var(--navy); font-weight: 700; text-underline-offset: .2em; }
+  .catalog-cta-item { display: flex; }
+  .catalog-cta { display: flex; flex-direction: column; justify-content: center; width: 100%; padding: clamp(1.75rem, 4vw, 2.75rem); border: 1px solid var(--line); border-top: 3px solid var(--navy); border-radius: 4px; background: linear-gradient(135deg, #ffffff 0%, #f1f5fc 100%); color: var(--ink); }
+  .catalog-cta .eyebrow { color: var(--blue); }
+  .catalog-cta h2 { margin-top: .45rem; font-size: clamp(1.7rem, 3vw, 2.4rem); color: var(--navy); }
+  .catalog-cta p:not(.eyebrow) { margin-top: .75rem; color: var(--muted); max-width: 48ch; }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.5rem; }
+  @media (min-width: 39rem) { .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 60rem) { .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .catalog-cta-item { grid-column: span 2; } }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .category { transition: box-shadow .24s ease, border-color .24s ease; }
+    .cover-frame img { transition: translate .24s ease; }
+    .category:hover { box-shadow: 0 .6rem 1.5rem #10244720; }
+    .category:hover img { translate: 0 -.3rem; }
+  }
+</style>

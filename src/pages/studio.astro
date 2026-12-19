@@ -1,0 +1,514 @@
+---
+import { getImage, Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import { products } from '../catalog';
+import { STUDIO_SIDES, studioSideImages } from '../studio-images';
+import kain from '../../Gaya Design Joejahit/Kain 1.png';
+import brandLogo from '../../Logo/Logo Joejahit - No BG.png';
+
+const catalog = await Promise.all(products.map(async ({ id, name, models }) => ({
+  id,
+  name,
+  models: await Promise.all(models.map(async ([slug, label]) => {
+    const sides = studioSideImages(slug);
+    const [front, back, left, right] = await Promise.all([
+      getImage({ src: sides.front, width: 900, format: 'png' }),
+      getImage({ src: sides.back, width: 900, format: 'png' }),
+      getImage({ src: sides.left, width: 900, format: 'png' }),
+      getImage({ src: sides.right, width: 900, format: 'png' }),
+    ]);
+    return {
+      slug,
+      label,
+      front: front.src,
+      back: back.src,
+      left: left.src,
+      right: right.src,
+    };
+  })),
+})));
+
+const exportBg = await getImage({ src: kain, width: 1200, format: 'png' });
+const exportLogo = await getImage({ src: brandLogo, width: 480, format: 'png' });
+
+const defaultModel = 'boxy';
+const fallback = catalog.find(({ id }) => id === 'kaos')!.models.find(({ slug }) => slug === defaultModel)!;
+const colors = [
+  { name: 'Biru dongker', value: '#1b355e' },
+  { name: 'Hitam arang', value: '#262930' },
+  { name: 'Abu-abu', value: '#60646c' },
+  { name: 'Hijau zaitun', value: '#4c5c44' },
+  { name: 'Krem pasir', value: '#c7b494' },
+  { name: 'Merah marun', value: '#6e2835' },
+];
+---
+
+<Layout title="Studio Desain | Joejahit" description="Simulasikan warna pakaian pada 4 sisi (depan, belakang, kiri, kanan), pasang banyak logo, atur ukuran langsung di mockup, dan download hasil desain Joejahit.">
+  <section class="studio-hero page-hero-with-fabric">
+    <Image class="page-hero-fabric" src={kain} alt="" format="webp" width={960} widths={[480, 960]} sizes="(max-width: 720px) 100vw, 40vw" loading="eager" />
+    <div class="container">
+      <header class="intro">
+        <p class="eyebrow">Studio Desain · 4 Sisi</p>
+        <h1>Rancang pakaian <em>versi Anda.</em></h1>
+        <p>Pilih model, custom warna kain di 4 sisi (depan, belakang, kiri, kanan), pasang logo bebas, atur ukurannya langsung di mockup, lalu download hasilnya.</p>
+      </header>
+    </div>
+  </section>
+
+  <section
+    class="container studio"
+    data-studio
+    data-export-bg={exportBg.src}
+    data-export-logo={exportLogo.src}
+  >
+    <div class="studio-grid">
+      <section class="viewer" aria-label="Pratinjau pakaian 4 sisi">
+        <div class="stage" data-stage tabindex="0" aria-label="Area pratinjau pakaian, seret logo untuk memindah atau gunakan tombol sisi">
+          <div class="stage-badges">
+            <span class="stage-label" data-stage-label>Tampak Depan</span>
+            <span class="stage-angle" data-angle>0°</span>
+          </div>
+          <div class="stage-pivot" data-pivot>
+            <img src={fallback.front} alt="Tampak depan Kaos Boxy" width="450" height="450" data-fallback />
+            <canvas width="720" height="720" aria-hidden="true" class="stage-ghost" data-ghost></canvas>
+            <canvas width="720" height="720" role="img" aria-label="Pratinjau pakaian tampak depan" data-canvas hidden></canvas>
+            <div class="logo-overlay" data-logo-overlay></div>
+          </div>
+        </div>
+        <div class="viewer-bar" data-rotate-actions hidden>
+          <div class="side-switcher" role="group" aria-label="Pilih sisi pakaian">
+            <button type="button" class="side-arrow" data-turn="-1" aria-label="Sisi sebelumnya">←</button>
+            {STUDIO_SIDES.map(({ key, label }, i) => (
+              <button
+                type="button"
+                class="side-tab"
+                data-side={key}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+              >
+                <span>{label}</span>
+                <em class="side-count" data-side-count hidden></em>
+              </button>
+            ))}
+            <button type="button" class="side-arrow" data-turn="1" aria-label="Sisi berikutnya">→</button>
+            <button type="button" class="side-spin" data-auto-spin aria-pressed="false" title="Putar otomatis 360°">↻ 360°</button>
+          </div>
+        </div>
+        <p class="viewer-footer" data-drag-help hidden>Pilih sisi (Depan / Belakang / Kiri / Kanan), ganti warna bebas, dan tambahkan logo sesuai keinginan.</p>
+      </section>
+
+      <section class="controls" aria-labelledby="studio-controls-title">
+        <h2 id="studio-controls-title">Model, warna &amp; logo</h2>
+        <p class="hint" data-static>Pratinjau interaktif tidak tersedia. Lihat model lain di <a href="/katalog/">katalog</a> atau tulis warna dan letak logo di formulir penawaran.</p>
+
+        <div data-controls hidden>
+          <fieldset>
+            <legend>01 <span>Produk</span></legend>
+            <div class="product-options">
+              <label>Kategori
+                <select data-category>
+                  {catalog.map(({ id, name }) => <option value={id} selected={id === 'kaos'}>{name}</option>)}
+                </select>
+              </label>
+              <label>Model
+                <select data-model>
+                  {catalog.flatMap(({ id, models }) => models.map(({ slug, label, front, back, left, right }) => (
+                    <option
+                      value={slug}
+                      data-category={id}
+                      data-src-front={front}
+                      data-src-back={back}
+                      data-src-left={left}
+                      data-src-right={right}
+                      selected={slug === defaultModel}
+                    >{label}</option>
+                  )))}
+                </select>
+              </label>
+            </div>
+            <p class="hint" data-model-status role="status"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>02 <span>Warna kain</span> <em class="color-readout" data-color-name>Putih Asli</em></legend>
+            <div class="swatches">
+              <label class="original"><input type="radio" name="studio-color" value="" data-name="Putih Asli" checked /> Putih</label>
+              {colors.map(({ name, value }) => (
+                <label class="swatch" style={`--swatch: ${value}`} title={name}>
+                  <input type="radio" name="studio-color" value={value} data-name={name} aria-label={name} />
+                  <span aria-hidden="true"></span>
+                </label>
+              ))}
+            </div>
+            <div class="custom-colors">
+              <label>Warna bebas <input type="color" value={colors[0].value} data-custom-color /></label>
+              <label>Kode HEX <input type="text" data-hex placeholder="#1B355E" maxlength="7" spellcheck="false" autocomplete="off" pattern="#?[0-9a-fA-F]{6}" aria-describedby="studio-color-status" /></label>
+            </div>
+            <p class="hint" id="studio-color-status" data-color-status role="status"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>03 <span>Logo sisi <em class="side-inline" data-active-side-label>Depan</em></span></legend>
+            <div class="file-row">
+              <label class="file-trigger" for="studio-logo">
+                <input id="studio-logo" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-describedby="studio-file-hint studio-file-status" data-file />
+                + Tambah logo
+              </label>
+              <button type="button" data-clear disabled>Hapus semua</button>
+            </div>
+            <div class="logo-list" data-logo-list hidden></div>
+            <p class="hint" id="studio-file-hint">Tiap sisi (Depan, Belakang, Kiri, Kanan) bisa pasang logo berbeda &amp; jumlah bebas.</p>
+            <p class="hint" id="studio-file-status" data-file-status role="status"></p>
+          </fieldset>
+
+          <fieldset data-placement disabled>
+            <legend>04 <span>Atur logo aktif</span> <em class="color-readout" data-active-logo-name>Pilih logo dulu</em></legend>
+            <div class="snap-grid" role="group" aria-label="Posisi cepat logo">
+              <button type="button" data-snap="left">Dada kiri</button>
+              <button type="button" data-snap="right">Dada kanan</button>
+              <button type="button" data-snap="center">Tengah</button>
+              <button type="button" data-snap="bottom">Bawah</button>
+            </div>
+            <div class="size-row">
+              <label for="studio-size">Ukuran logo</label>
+              <span aria-hidden="true" data-output="size">-</span>
+              <input id="studio-size" type="range" min="5" max="100" value="25" data-slider="size" />
+            </div>
+            <div class="size-row">
+              <label for="studio-rotation">Rotasi</label>
+              <span class="rot-out">
+                <em data-output="rotation">0°</em>
+                <button type="button" class="mini-reset" data-reset-rotation title="Reset rotasi">0°</button>
+              </span>
+              <input id="studio-rotation" type="range" min="-45" max="45" value="0" data-slider="rotation" />
+            </div>
+            <p class="hint">Tip: langsung klik, geser, dan tarik sudut logo di atas mockup untuk atur posisi &amp; ukuran secara manual.</p>
+          </fieldset>
+        </div>
+
+        <div class="quote">
+          <div class="studio-actions">
+            <button type="button" class="button download-btn" data-download-all>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Download 4 Sisi (PNG)</span>
+            </button>
+            <div class="studio-actions-row">
+              <button type="button" class="button secondary download-single-btn" data-download>
+                <span>Download Sisi Ini</span>
+              </button>
+              <a class="button secondary quote-btn" href="/penawaran/?produk=Kaos&amp;model=Boxy" data-quote>Minta Penawaran <span aria-hidden="true">&#8599;</span></a>
+            </div>
+          </div>
+          <p class="hint" data-download-status role="status"></p>
+          <p class="hint">Hasil download dilengkapi latar kain bergelombang &amp; watermark Logo Joejahit di pojok kiri atas.</p>
+        </div>
+      </section>
+    </div>
+
+    <p class="disclaimer"><strong>Simulasi, bukan hasil akhir.</strong> Warna, ukuran, dan posisi logo dikonfirmasi sebelum produksi.</p>
+    <div class="studio-toast" data-toast role="status" aria-live="polite" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+      <span data-toast-text>Desain berhasil di-download!</span>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { initStudio } from '../studio-photo';
+
+  const studio = document.querySelector<HTMLElement>('[data-studio]');
+  if (studio) initStudio(studio);
+</script>
+
+<style>
+  .studio-hero { padding-block: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 2.5vw, 2rem); background: var(--white); }
+  .studio { color: var(--ink); padding-block: clamp(1.25rem, 2.5vw, 2rem) clamp(3rem, 6vw, 5rem); }
+  .intro { margin-bottom: 0; }
+  .intro h1 { max-width: 17ch; margin: .2em 0; font-size: clamp(2.5rem, 6.2vw, 5rem); line-height: .99; letter-spacing: -.045em; color: var(--navy); }
+  .intro h1 em { color: var(--navy); font-family: var(--serif); font-weight: 500; }
+  .intro > p:last-child { max-width: 57ch; margin: .9rem 0 0; color: var(--muted); }
+  .studio-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1rem, 2.7vw, 2rem); align-items: start; }
+  .viewer, .controls { background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .viewer { position: sticky; top: calc(var(--header-height) + 1.5rem); }
+  .controls { border-top: 3px solid var(--navy); }
+  .stage {
+    position: relative;
+    aspect-ratio: 1;
+    background:
+      linear-gradient(90deg, rgb(16 35 71 / .03) 1px, transparent 1px),
+      linear-gradient(180deg, rgb(16 35 71 / .03) 1px, transparent 1px),
+      radial-gradient(circle at 50% 45%, #ffffff 0%, #f4f7fb 100%);
+    background-size: 20px 20px, 20px 20px, auto;
+    perspective: 1100px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    overflow: hidden;
+  }
+  .stage:active { cursor: grabbing; }
+  .stage:focus-visible { outline: 2px solid #325982; outline-offset: -3px; }
+  .stage-badges { position: absolute; z-index: 3; inset: 1rem 1rem auto 1rem; display: flex; justify-content: space-between; align-items: center; gap: .5rem; pointer-events: none; }
+  .stage-label, .stage-angle { padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .94); font-size: .75rem; font-weight: 700; color: var(--navy); }
+  .stage-angle { color: var(--muted); }
+  .stage-pivot { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)); transition: transform 220ms cubic-bezier(.22, 1, .36, 1); will-change: transform; }
+  .stage-pivot.is-dragging { transition: none; }
+  .stage img, .stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; backface-visibility: hidden; }
+  .stage-ghost { z-index: 1; pointer-events: none; opacity: 0; transition: opacity 520ms cubic-bezier(.22, 1, .36, 1), transform 520ms cubic-bezier(.22, 1, .36, 1); }
+  .stage-ghost.is-fading { opacity: 1; }
+  .stage canvas[data-canvas] { transition: opacity 500ms cubic-bezier(.22, 1, .36, 1), transform 500ms cubic-bezier(.22, 1, .36, 1); }
+  .stage canvas[data-canvas].is-entering { opacity: 0; }
+  .stage img { padding: 5%; object-fit: contain; pointer-events: none; }
+
+  /* 4-Side Switcher Bar */
+  .viewer-bar { padding: .7rem .85rem; border-top: 1px solid var(--line); background: #fafcfd; }
+  .side-switcher { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; }
+  .side-arrow { min-height: 2.2rem !important; width: 2.2rem; padding: 0; display: grid; place-items: center; font-weight: 700; }
+  .side-spin { min-height: 2.2rem !important; padding: .3rem .65rem; font-size: .78rem !important; font-weight: 700; color: var(--navy); background: #eef3fb !important; border: 1px solid #b7c8e6 !important; }
+  .side-spin[aria-pressed="true"] { background: var(--navy) !important; border-color: var(--navy) !important; color: #fff !important; }
+  .side-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 2.2rem !important;
+    padding: .3rem .75rem;
+    font-size: .8rem !important;
+    font-weight: 650;
+    color: var(--muted);
+    background: #fff !important;
+    border: 1px solid var(--line) !important;
+  }
+  .side-tab:hover { color: var(--navy); border-color: #8fa3bf !important; }
+  .side-tab[aria-pressed="true"] {
+    background: var(--navy) !important;
+    border-color: var(--navy) !important;
+    color: #fff !important;
+  }
+  .side-count {
+    font-style: normal;
+    font-size: .7rem;
+    font-weight: 700;
+    line-height: 1;
+    padding: .15rem .38rem;
+    border-radius: 999px;
+    background: #eef3fb;
+    color: var(--navy);
+  }
+  .side-tab[aria-pressed="true"] .side-count {
+    background: rgb(255 255 255 / .22);
+    color: #fff;
+  }
+
+  /* Interactive multi-logo overlay */
+  .logo-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  :global(.logo-box) {
+    position: absolute;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    border: 1.5px dashed transparent;
+    border-radius: 2px;
+    transition: border-color 120ms ease;
+  }
+  :global(.logo-box:hover) { border-color: rgb(18 67 154 / .45); }
+  :global(.logo-box:active) { cursor: grabbing; }
+  :global(.logo-box.is-selected) {
+    border: 1.5px dashed var(--blue);
+    background: rgb(18 67 154 / .06);
+  }
+  :global(.logo-resize-grip) {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--navy);
+    box-shadow: 0 2px 6px rgb(16 35 71 / .25);
+    touch-action: none;
+  }
+  :global(.logo-resize-grip.grip-nw) { top: -7px; left: -7px; cursor: nwse-resize; }
+  :global(.logo-resize-grip.grip-ne) { top: -7px; right: -7px; cursor: nesw-resize; }
+  :global(.logo-resize-grip.grip-sw) { bottom: -7px; left: -7px; cursor: nesw-resize; }
+  :global(.logo-resize-grip.grip-se) { bottom: -7px; right: -7px; cursor: nwse-resize; }
+  :global(.logo-box-delete) {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    width: 22px;
+    height: 22px;
+    min-height: 22px;
+    padding: 0;
+    border: 1.5px solid #fff;
+    border-radius: 50%;
+    background: #b91c1c;
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgb(0 0 0 / .25);
+  }
+  :global(.logo-box-delete:hover) { background: #991b1b; border-color: #fff; }
+
+  .viewer-footer { margin: 0; padding: .8rem 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .83rem; line-height: 1.45; }
+  @media (prefers-reduced-motion: reduce) { .stage-pivot { transition: none; } }
+
+  .controls { padding: clamp(1rem, 3vw, 1.55rem); }
+  .controls h2 { margin: 0 0 .85rem; font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.1; letter-spacing: -.035em; color: var(--navy); }
+  fieldset { min-inline-size: 0; padding: .55rem 0 1.05rem; margin: 0; border: 0; border-bottom: 1px solid #edf1f7; }
+  fieldset:last-child { border-bottom: 0; padding-bottom: .35rem; }
+  legend { padding: 0; color: var(--muted); font-size: .79rem; font-weight: 700; display: flex; align-items: baseline; gap: .35rem; width: 100%; }
+  legend span { color: var(--navy); font-size: .95rem; }
+  .side-inline { font-style: normal; color: var(--blue); }
+  .color-readout { margin-left: auto; font-style: normal; font-weight: 600; color: var(--blue); font-size: .8rem; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .product-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .35rem; }
+  label, select, input, button { color: var(--navy); font: inherit; }
+  label, select, input, button { font-size: .87rem; }
+  select, .custom-colors input, button:not(.button), .file-trigger { min-height: 2.5rem; border: 1px solid #c6cfdb; border-radius: 4px; background: #f8fafd; transition: border-color 140ms ease, background-color 140ms ease; }
+  select:hover, .custom-colors input:hover, button:not(.button):hover:not(:disabled), .file-trigger:hover { border-color: #8fa3bf; background: #fff; }
+  select { display: block; max-width: 100%; margin-top: .25rem; padding-inline: .55rem; }
+  .product-options select { width: 100%; }
+  .swatches, .custom-colors { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .45rem; }
+  .original { display: flex; align-items: center; gap: .25rem; }
+  .swatch { position: relative; cursor: pointer; }
+  .swatch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .swatch span { display: block; width: 2.25rem; height: 2.25rem; border: 3px solid #fff; border-radius: 50%; background: var(--swatch); box-shadow: 0 0 0 1px #c6cfdb; }
+  .swatch input:checked + span { box-shadow: 0 0 0 2px var(--navy); }
+  .swatch input:focus-visible + span { outline: 2px solid #325982; outline-offset: 4px; }
+  .custom-colors { margin-top: .65rem; }
+  .custom-colors label { display: flex; align-items: center; gap: .35rem; }
+  .custom-colors input[type="color"] { width: 3rem; padding: .15rem; cursor: pointer; }
+  .custom-colors input[type="text"] { width: 9ch; padding-inline: .45rem; font-family: monospace; }
+  [aria-invalid="true"] { border-color: #972d32 !important; }
+  .hint { margin: .45rem 0 0; color: var(--muted); font-size: .82rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .hint:empty { display: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); border: 0; }
+  .file-row { display: flex; align-items: center; gap: .55rem; margin-top: .45rem; }
+  .file-trigger { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 1; padding: .45rem .8rem; font-weight: 700; cursor: pointer; background: #eef3fb; border-color: #b7c8e6; color: var(--navy); }
+  .file-trigger:hover { background: #e3ecf9; border-color: var(--navy); }
+  .file-trigger:has(:focus-visible) { outline: 3px solid #2978e3; outline-offset: 3px; }
+  .file-row button { flex-shrink: 0; padding: .45rem .75rem; font-weight: 600; cursor: pointer; }
+  .file-row button:disabled { opacity: .55; cursor: default; }
+
+  /* Multi-logo list */
+  .logo-list { display: grid; gap: .4rem; margin-top: .65rem; }
+  :global(.logo-list-item) {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .4rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #fafcfd;
+  }
+  :global(.logo-list-item.is-selected) {
+    border-color: var(--navy);
+    background: #eef3fb;
+  }
+  :global(.logo-list-select) {
+    flex: 1;
+    min-width: 0;
+    min-height: 2rem !important;
+    border: 0 !important;
+    background: transparent !important;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .15rem .25rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  :global(.logo-list-select img) {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    border-radius: 3px;
+    background: #fff;
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  :global(.logo-list-select span) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .82rem;
+    font-weight: 650;
+    color: var(--navy);
+  }
+  :global(.logo-list-icon) {
+    min-height: 1.9rem !important;
+    width: 1.9rem;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    font-size: .82rem;
+    flex-shrink: 0;
+  }
+  :global(.logo-list-icon.is-danger:hover) {
+    color: #b91c1c;
+    border-color: #fca5a5;
+    background: #fef2f2;
+  }
+
+  /* Quick snap buttons */
+  .snap-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin-top: .5rem; }
+  .snap-grid button { min-height: 2.15rem; padding: .25rem .35rem; font-size: .78rem; font-weight: 650; }
+  .snap-grid button:disabled { opacity: .5; cursor: default; }
+
+  .size-row { display: grid; grid-template-columns: 1fr auto; gap: .25rem .7rem; margin-top: .7rem; font-size: .83rem; align-items: center; }
+  .size-row span { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .size-row input { grid-column: 1 / -1; width: 100%; margin: 0; }
+  .rot-out { display: inline-flex; align-items: center; gap: .4rem; }
+  .rot-out em { font-style: normal; }
+  .mini-reset { min-height: 1.55rem !important; padding: 0 .45rem; font-size: .72rem; font-weight: 700; }
+  input { accent-color: var(--navy); }
+
+  .quote { margin-top: .85rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .studio-actions { display: grid; gap: .55rem; }
+  .studio-actions-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .download-btn { width: 100%; justify-content: center; font-weight: 680; color: #fff !important; background: var(--navy); border-color: var(--navy); }
+  .download-btn:hover:not(:disabled) { color: #fff !important; background: var(--blue); border-color: var(--blue); }
+  .download-btn svg { flex-shrink: 0; }
+  .download-single-btn, .quote-btn { width: 100%; justify-content: center; font-weight: 680; color: var(--navy) !important; background: transparent; }
+  .download-single-btn:hover:not(:disabled), .quote-btn:hover { background: #eef3fb; }
+  .disclaimer { margin: 1rem 0 0; color: var(--muted); font-size: .87rem; }
+
+  .studio-toast {
+    position: fixed;
+    right: 1.25rem;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .75rem 1.15rem;
+    border-radius: 6px;
+    background: var(--navy);
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 650;
+    box-shadow: 0 14px 34px rgb(9 45 112 / .28);
+    animation: toast-in 200ms ease-out;
+  }
+  .studio-toast svg { color: #6ee7b7; flex-shrink: 0; }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 760px) {
+    .studio-grid { grid-template-columns: 1fr; }
+    .viewer { position: static; }
+  }
+  @media (max-width: 480px) {
+    .snap-grid, .studio-actions-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .studio-actions-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 420px) {
+    .product-options { grid-template-columns: 1fr; }
+  }
+</style>

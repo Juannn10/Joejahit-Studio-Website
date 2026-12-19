@@ -1,0 +1,440 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import { products, whatsapp } from '../catalog';
+import { quoteLimits, unsureCategory } from '../quote';
+import kain from '../../Gaya Design Joejahit/Kain 1.png';
+---
+
+<Layout title="Minta Penawaran | Joejahit" description="Ceritakan kebutuhan pakaian custom Anda dan siapkan permintaan penawaran Joejahit lewat WhatsApp.">
+  <section class="quote-hero page-hero-with-fabric" aria-labelledby="quote-title">
+    <Image class="page-hero-fabric" src={kain} alt="" format="webp" width={960} widths={[480, 960]} sizes="(max-width: 720px) 100vw, 40vw" loading="eager" />
+    <div class="container quote-hero-inner">
+      <header class="intro">
+        <p class="eyebrow">Joejahit / Penawaran</p>
+        <h1 id="quote-title">Minta penawaran <em>custom.</em></h1>
+        <p>Pilih produk dan ceritakan kebutuhan Anda. Tim kami bantu bahas bahan, estimasi harga, dan jadwal produksi langsung lewat WhatsApp.</p>
+      </header>
+    </div>
+  </section>
+
+  <section class="quote-body">
+    <div class="container quote-grid">
+      <form class="card quote-form" data-quote-form data-contact={whatsapp} aria-labelledby="details-title">
+        <div class="full form-head">
+          <p class="eyebrow">01 / Formulir singkat</p>
+          <h2 id="details-title">Detail pesanan</h2>
+          <p>Kategori produk, jumlah, dan kota tujuan wajib diisi agar estimasi lebih tepat.</p>
+          <p class="prefill-note" data-prefill-note role="status" hidden>Detail produk otomatis terisi dari pilihan Anda sebelumnya. Silakan lengkapi jumlah dan kota tujuan.</p>
+        </div>
+
+        <label>
+          <span>Kategori produk <abbr title="Wajib diisi">*</abbr></span>
+          <select name="category" required>
+            <option value="">Pilih kategori</option>
+            {products.map(({ name }) => <option value={name}>{name}</option>)}
+            <option value={unsureCategory}>{unsureCategory}</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Model <small class="opt">(opsional)</small></span>
+          <input name="model" maxlength={quoteLimits.model} placeholder="Contoh: Regular Fit" />
+        </label>
+
+        <label>
+          <span>Jumlah (pcs) <abbr title="Wajib diisi">*</abbr></span>
+          <input name="quantity" type="number" inputmode="numeric" min="1" step="1" required placeholder="Contoh: 30" />
+        </label>
+
+        <label>
+          <span>Kota tujuan <abbr title="Wajib diisi">*</abbr></span>
+          <input name="city" autocomplete="address-level2" maxlength={quoteLimits.city} required placeholder="Contoh: Bandung" />
+        </label>
+
+        <label class="full">
+          <span>Target tanggal pakai <small class="opt">(opsional)</small></span>
+          <input name="date" type="date" />
+        </label>
+
+        <label class="full">
+          <span>Catatan tambahan <small class="opt">(opsional)</small></span>
+          <textarea name="notes" rows="4" maxlength={quoteLimits.notes} placeholder="Contoh: bahan yang diinginkan, warna kain, jumlah ukuran, atau posisi bordir/sablon" aria-describedby="notes-hint"></textarea>
+          <small id="notes-hint" class="field-hint">Maksimal {quoteLimits.notes} karakter.</small>
+        </label>
+
+        <div class="full form-actions">
+          <button class="button quote-submit" type="submit" aria-describedby="wa-hint" disabled>
+            <svg class="wa-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M12.03 2C6.51 2 2.02 6.48 2.02 12c0 1.77.46 3.5 1.34 5.02L2 22l5.12-1.34A9.96 9.96 0 0 0 12.03 22c5.52 0 10-4.48 10-10S17.55 2 12.03 2Zm0 18.2a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.04.8.81-2.96-.2-.31A8.17 8.17 0 0 1 3.84 12c0-4.52 3.68-8.19 8.19-8.19 4.52 0 8.19 3.67 8.19 8.19 0 4.52-3.67 8.2-8.19 8.2Zm4.49-6.13c-.25-.12-1.46-.72-1.68-.8-.23-.08-.39-.12-.55.12-.16.25-.63.8-.78.96-.14.16-.29.18-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.37-1.7-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.66.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.16 1.73 2.65 4.2 3.71.59.25 1.05.4 1.4.52.59.19 1.13.16 1.55.1.47-.07 1.46-.6 1.66-1.17.21-.57.21-1.07.15-1.17-.06-.1-.23-.16-.47-.29Z" />
+            </svg>
+            Buka WhatsApp
+            <span aria-hidden="true">↗</span>
+          </button>
+          <p id="wa-hint" class="wa-hint">Draf pesan akan terbuka di WhatsApp untuk Anda tinjau sebelum dikirim.</p>
+        </div>
+
+        <noscript class="full"><p>Aktifkan JavaScript atau <a href={whatsapp}>hubungi Joejahit di WhatsApp</a>.</p></noscript>
+      </form>
+
+      <aside class="quote-aside" aria-labelledby="next-title">
+        <p class="eyebrow">Alur konsultasi</p>
+        <h2 id="next-title">Dari ide ke <em>jahitan.</em></h2>
+        <p class="aside-lead">Harga dan jadwal dikonfirmasi setelah tim Joejahit meninjau spesifikasi pesanan Anda.</p>
+
+        <ol class="aside-steps" role="list">
+          <li>
+            <span aria-hidden="true">01</span>
+            <div>
+              <strong>Kirim ringkasan via WhatsApp</strong>
+              <p>Formulir otomatis menyusun draf pesan rapi sesuai detail pilihan Anda.</p>
+            </div>
+          </li>
+          <li>
+            <span aria-hidden="true">02</span>
+            <div>
+              <strong>Lampirkan logo atau mockup</strong>
+              <p>File gambar tidak ikut di draf. Kirimkan langsung di chat WhatsApp jika sudah ada.</p>
+            </div>
+          </li>
+          <li>
+            <span aria-hidden="true">03</span>
+            <div>
+              <strong>Konfirmasi spesifikasi</strong>
+              <p>Tim kami bantu selaraskan bahan, ukuran akhir, harga, dan target selesai.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="aside-actions">
+          <a class="button aside-primary" href="/studio/">Coba Studio Desain <span aria-hidden="true">↗</span></a>
+          <a class="aside-link" href="/panduan/">Lihat panduan ukuran &amp; pemesanan →</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { localDate, quotePrefill, quoteUrl, validateQuote } from '../quote';
+
+  const form = document.querySelector<HTMLFormElement>('[data-quote-form]');
+  if (form?.dataset.contact) {
+    const contact = form.dataset.contact;
+    const fields = {
+      category: form.querySelector<HTMLSelectElement>('[name="category"]')!,
+      model: form.querySelector<HTMLInputElement>('[name="model"]')!,
+      quantity: form.querySelector<HTMLInputElement>('[name="quantity"]')!,
+      city: form.querySelector<HTMLInputElement>('[name="city"]')!,
+      date: form.querySelector<HTMLInputElement>('[name="date"]')!,
+      notes: form.querySelector<HTMLTextAreaElement>('[name="notes"]')!,
+    };
+    const categories = Array.from(fields.category.options, ({ value }) => value).filter(Boolean);
+    const prefill = quotePrefill(location.search, categories);
+    fields.category.value = prefill.category;
+    fields.model.value = prefill.model;
+    fields.notes.value = prefill.notes;
+    const prefillNote = form.querySelector<HTMLElement>('[data-prefill-note]');
+    if (prefillNote && (prefill.category || prefill.model || prefill.notes)) prefillNote.hidden = false;
+    fields.date.min = localDate();
+
+    form.addEventListener('input', ({ target }) => {
+      if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement) {
+        target.setCustomValidity('');
+      }
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const quote = {
+        category: fields.category.value,
+        model: fields.model.value,
+        quantity: fields.quantity.value,
+        city: fields.city.value,
+        date: fields.date.value,
+        notes: fields.notes.value,
+      };
+      const issue = validateQuote(quote, categories);
+      if (issue) {
+        const [field, message] = issue;
+        fields[field].setCustomValidity(message);
+        fields[field].reportValidity();
+        return;
+      }
+      location.assign(quoteUrl(contact, quote));
+    });
+    form.querySelector<HTMLButtonElement>('[type="submit"]')!.disabled = false;
+  }
+</script>
+
+<style>
+  .quote-hero {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1.75rem, 4vw, 3rem);
+    background: var(--white);
+  }
+
+  .intro {
+    display: grid;
+    gap: .85rem;
+  }
+
+  .intro h1 {
+    font-size: clamp(2.55rem, 6.2vw, 5rem);
+    line-height: 1;
+    color: var(--navy);
+  }
+
+  .intro > p:not(.eyebrow) {
+    max-width: 54ch;
+    color: var(--muted);
+  }
+
+  .quote-body {
+    padding-block: clamp(1.25rem, 3vw, 2.25rem) clamp(3rem, 6vw, 4.5rem);
+    background: transparent;
+  }
+
+  .quote-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 2.25rem);
+    align-items: start;
+  }
+
+  .quote-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem 1.25rem;
+    padding: clamp(1.35rem, 3.5vw, 2.5rem);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--navy);
+    background: var(--white);
+  }
+
+  .full {
+    grid-column: 1 / -1;
+  }
+
+  .form-head {
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .form-head h2 {
+    margin-top: .3rem;
+    font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+    color: var(--navy);
+  }
+
+  .form-head p:not(.eyebrow) {
+    margin-top: .4rem;
+    color: var(--muted);
+    font-size: .92rem;
+  }
+
+  .prefill-note {
+    margin-top: .75rem !important;
+    padding: .65rem .85rem;
+    border-left: 3px solid var(--blue);
+    background: #eef3fa;
+    color: var(--navy) !important;
+    font-size: .84rem !important;
+    font-weight: 550;
+  }
+
+  .prefill-note[hidden] {
+    display: none;
+  }
+
+  label {
+    display: grid;
+    gap: .4rem;
+    align-content: start;
+    font-size: .88rem;
+    font-weight: 680;
+    color: var(--navy);
+  }
+
+  label abbr {
+    color: var(--blue);
+    text-decoration: none;
+  }
+
+  .opt {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  input,
+  select,
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.85rem;
+    padding: .65rem .8rem;
+    border: 1px solid #c6cfdb;
+    border-radius: 4px;
+    background: #f8fafd;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 400;
+    transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: #8fa3bf;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    background: var(--white);
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(18, 67, 154, .12);
+    outline: none;
+  }
+
+  textarea {
+    resize: vertical;
+    line-height: 1.55;
+  }
+
+  .field-hint {
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 400;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .85rem 1.25rem;
+    padding-top: 1.15rem;
+    margin-top: .25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .quote-submit {
+    min-width: 12rem;
+  }
+
+  .quote-submit:disabled {
+    cursor: default;
+    opacity: .55;
+  }
+
+  .wa-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: .84rem;
+    max-width: 34ch;
+  }
+
+  .quote-aside {
+    position: sticky;
+    top: calc(var(--header-height) + 1.5rem);
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+    background: #0b2047;
+    color: #fff;
+  }
+
+  .quote-aside .eyebrow {
+    color: #9dbfff;
+  }
+
+  .quote-aside h2 {
+    margin-top: .35rem;
+    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+    color: #fff;
+  }
+
+  .aside-lead {
+    margin-top: .65rem;
+    color: #dbe6fa;
+    font-size: .92rem;
+  }
+
+  .aside-steps {
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid #2b426c;
+  }
+
+  .aside-steps li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .85rem;
+    padding: .95rem 0;
+    border-bottom: 1px solid #2b426c;
+  }
+
+  .aside-steps span {
+    font: .75rem monospace;
+    font-weight: 700;
+    color: #9dbfff;
+    padding-top: .2rem;
+  }
+
+  .aside-steps strong {
+    display: block;
+    font-size: .92rem;
+    color: #fff;
+  }
+
+  .aside-steps p {
+    margin-top: .25rem;
+    color: #c8d8f5;
+    font-size: .84rem;
+    line-height: 1.5;
+  }
+
+  .aside-actions {
+    display: grid;
+    gap: .85rem;
+    margin-top: 1.5rem;
+  }
+
+  .aside-primary {
+    width: 100%;
+    background: #fff;
+    border-color: #fff;
+    color: var(--navy);
+  }
+
+  .aside-primary:hover {
+    background: #e8edf7;
+    border-color: #e8edf7;
+  }
+
+  .aside-link {
+    width: fit-content;
+    color: #dbe6fa;
+    font-size: .86rem;
+    font-weight: 600;
+    text-underline-offset: .25em;
+  }
+
+  .aside-link:hover {
+    color: #fff;
+  }
+
+  @media (max-width: 860px) {
+    .quote-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .quote-aside {
+      position: static;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .quote-form {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
