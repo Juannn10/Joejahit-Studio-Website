@@ -419,7 +419,16 @@ function cropStyle({ x, y, width, height }: { x: number; y: number; width: numbe
   }
 
   .note--card .note-photo-link {
-    width: 100%;
+    width: min(100%, 215px);
+  }
+
+  .note--card h3 {
+    font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  }
+
+  .note--card p:not(.eyebrow) {
+    font-size: .88rem;
+    line-height: 1.5;
   }
 
   .note-photo-link {
