@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://joejahit-studio-website.juanrezel.workers.dev/sitemap.xml
