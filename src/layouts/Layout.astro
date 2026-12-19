@@ -5,6 +5,17 @@ import { whatsapp } from '../catalog';
 import '../style.css';
 interface Props { title: string; description?: string }
 const { title, description = 'Konveksi pakaian custom Joejahit. Pilih model, bahan, dan detail pakaian untuk tim, komunitas, atau bisnismu.' } = Astro.props;
+const fullTitle = title.endsWith(' | Joejahit') ? title : `${title} | Joejahit`;
+const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Joejahit',
+  legalName: 'PT Joe Group Sejahtera',
+  description: 'Konveksi pakaian custom untuk tim, komunitas, organisasi, dan bisnis.',
+  sameAs: ['https://www.instagram.com/joejahit.id/'],
+  contactPoint: [{ '@type': 'ContactPoint', telephone: '+62-859-2994-2203', contactType: 'customer service', availableLanguage: ['Indonesian'] }],
+};
 const links = [['/', 'Beranda'], ['/katalog/', 'Katalog'], ['/studio/', 'Studio Desain'], ['/panduan/', 'Panduan']];
 const active = (path: string) => Astro.url.pathname === path || (path !== '/' && (Astro.url.pathname === path.slice(0, -1) || Astro.url.pathname.startsWith(path)));
 ---
@@ -14,10 +25,22 @@ const active = (path: string) => Astro.url.pathname === path || (path !== '/' &&
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="Joejahit" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <title>{title.endsWith(' | Joejahit') ? title : `${title} | Joejahit`}</title>
+    <title>{fullTitle}</title>
+    <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
   </head>
   <body>
     <a class="skip" href="#konten">Lewati ke konten</a>
