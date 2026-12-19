@@ -163,4 +163,23 @@ const sizeGroup = size ? sizes[size as keyof typeof sizes] : undefined;
   dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--navy); }
   .guide-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--navy); font-weight: 700; text-underline-offset: .25em; }
   .guide-link:hover { color: var(--blue); }
+  @media (max-width: 640px) {
+    .cat-top-bar { margin-bottom: .7rem; gap: .5rem; }
+    .back-link { font-size: .7rem; }
+    .cat-use-pill { font-size: .66rem; }
+    .cat-body { padding-block: 1rem 2.5rem; }
+    .block + .block { margin-top: 1.85rem; }
+    .model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: .9rem; }
+    .model-frame { aspect-ratio: 1 / 1; padding: .6rem; }
+    .model-copy { padding: .65rem .7rem .75rem; gap: .55rem; }
+    h3 { font-size: 1rem; line-height: 1.18; }
+    .model-price { flex-wrap: wrap; gap: .12rem .22rem; font-size: .68rem; }
+    .model-price strong { font-size: .86rem; }
+    .model-price small { font-size: .65rem; }
+    .model-actions { gap: .38rem; }
+    .model-actions .button { min-height: 34px; padding: .42rem .45rem; font-size: .73rem; }
+    .spec, .size-notes { padding: 1.1rem; }
+    .spec h2 { font-size: 1.25rem; margin-bottom: .65rem; }
+    .spec-list li { padding: .45rem 0; font-size: .84rem; gap: .5rem; }
+  }
 </style>

@@ -721,8 +721,18 @@ function cropStyle({ x, y, width, height }: { x: number; y: number; width: numbe
   }
 
   @media (max-width: 480px) {
-    .note,
-    .portfolio-panel--multi { grid-template-columns: minmax(0, 1fr); }
-    .note--card .note-photo-link { width: min(100%, 285px); }
+    .note { grid-template-columns: minmax(0, 1fr); }
+    .note .note-photo-link { width: min(100%, 220px); }
+    .portfolio-panel--multi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .note--card { padding-top: .65rem; gap: .5rem; }
+    .note--card .note-photo-link { width: 100%; }
+    .note--card .eyebrow { font-size: .6rem; letter-spacing: .08em; }
+    .note--card h3 { font-size: .96rem; line-height: 1.2; margin-top: .2rem; }
+    .note--card p:not(.eyebrow) { font-size: .76rem; line-height: 1.4; }
+    .note--card .note-ig-link { margin-top: .5rem; font-size: .76rem; gap: .3rem; }
+    .studio-preview-stage { padding: .85rem; }
+    .studio-preview-stage img { width: min(100%, 175px); }
+    .studio-preview-bar, .studio-preview-foot { padding: .6rem .75rem; }
+    .studio-preview-meta { font-size: .7rem; }
   }
 </style>
