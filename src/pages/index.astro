@@ -525,6 +525,7 @@ function cropStyle({ x, y, width, height }: { x: number; y: number; width: numbe
 
   .studio-preview {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     width: min(100%, 27rem);
     border: 1px solid var(--line);
     border-top: 3px solid var(--navy);
@@ -533,6 +534,10 @@ function cropStyle({ x, y, width, height }: { x: number; y: number; width: numbe
     text-decoration: none;
     overflow: hidden;
     transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  .studio-preview > * {
+    min-width: 0;
   }
 
   .studio-preview:hover,
@@ -544,9 +549,10 @@ function cropStyle({ x, y, width, height }: { x: number; y: number; width: numbe
 
   .studio-preview-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: .75rem;
+    gap: .45rem .75rem;
     padding: .75rem 1rem;
     border-bottom: 1px solid var(--line);
     background: var(--white);
@@ -717,5 +723,6 @@ function cropStyle({ x, y, width, height }: { x: number; y: number; width: numbe
   @media (max-width: 480px) {
     .note,
     .portfolio-panel--multi { grid-template-columns: minmax(0, 1fr); }
+    .note--card .note-photo-link { width: min(100%, 285px); }
   }
 </style>
