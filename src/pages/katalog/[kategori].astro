@@ -2,7 +2,7 @@
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
-import { products, sizes } from '../../catalog';
+import { formatPrice, modelPrice, products, sizes } from '../../catalog';
 import { cardImage, modelImage } from '../../product-images';
 import kain from '../../../Gaya Design Joejahit/Kain 1.png';
 
@@ -44,10 +44,11 @@ const sizeGroup = size ? sizes[size as keyof typeof sizes] : undefined;
     <section class="block" aria-labelledby="model-heading">
       <p class="eyebrow">{models.length} pilihan</p>
       <h2 id="model-heading">Model {name}</h2>
-      <p>Gunakan gambar sebagai acuan potongan. Warna dan detail akhir mengikuti desain yang disepakati.</p>
+      <p>Gunakan gambar sebagai acuan potongan. Harga mulai dari merupakan estimasi dasar per pcs; harga akhir menyesuaikan bahan, jumlah, dan detail bordir/sablon.</p>
       <ul class="model-grid">
         {models.map(([slug, label]) => {
           const image = modelImage(slug);
+          const price = modelPrice(slug);
           return (
             <li class="card model">
               <div class="model-frame">
@@ -56,7 +57,16 @@ const sizeGroup = size ? sizes[size as keyof typeof sizes] : undefined;
                 ) : <span>Gambar belum tersedia</span>}
               </div>
               <div class="model-copy">
-                <h3>{label}</h3>
+                <div class="model-head">
+                  <h3>{label}</h3>
+                  {price && (
+                    <p class="model-price">
+                      <span>Mulai dari</span>
+                      <strong>{formatPrice(price)}</strong>
+                      <small>/ pcs</small>
+                    </p>
+                  )}
+                </div>
                 <div class="model-actions">
                   <a class="button" href={`/penawaran/?produk=${encodeURIComponent(name)}&model=${encodeURIComponent(label)}`} aria-label={`Minta penawaran ${name}: ${label}`}>Minta penawaran</a>
                   <a class="button secondary" href={`/studio/?model=${encodeURIComponent(slug)}`} aria-label={`Coba Studio Desain: ${label}`}>Coba Studio Desain</a>
@@ -132,8 +142,12 @@ const sizeGroup = size ? sizes[size as keyof typeof sizes] : undefined;
   .model { overflow: hidden; display: flex; flex-direction: column; }
   .model-frame { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 4 / 3.6; padding: 1.25rem; background: #f3f6fb; border-bottom: 1px solid var(--line); color: var(--muted); overflow: hidden; }
   .model-frame img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
-  .model-copy { padding: 1rem 1.25rem 1.25rem; display: flex; flex: 1; flex-direction: column; gap: .75rem; }
+  .model-copy { padding: 1rem 1.25rem 1.25rem; display: flex; flex: 1; flex-direction: column; gap: .85rem; }
+  .model-head { display: grid; gap: .25rem; }
   h3 { font-size: 1.35rem; color: var(--navy); }
+  .model-price { display: flex; align-items: baseline; gap: .3rem; margin: 0; font-size: .82rem; color: var(--muted); }
+  .model-price strong { font-size: 1.05rem; font-weight: 760; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .model-price small { font-size: .76rem; color: var(--muted); }
   .model-actions { display: grid; gap: .5rem; margin-top: auto; }
   .model-actions .button { width: 100%; text-align: center; }
   .spec, .size-notes { padding: clamp(1.35rem, 3vw, 2rem); }

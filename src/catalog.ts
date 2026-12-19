@@ -8,6 +8,38 @@ export const products = [
   { id: 'rompi', name: 'Rompi', number: '07', use: 'Lapangan / Event', description: 'Rompi custom untuk kegiatan lapangan, tim, dan kepanitiaan. Letak kantong dan detail mengikuti desain yang disepakati.', models: [['rompi', 'Rompi Custom']], fabrics: ['Taslan', 'Canvas', 'Ripstop', 'Drill', 'Parasut'], options: ['Tambah kantong', 'Furing', 'Strip reflektif', 'Upgrade ritsleting', 'Bordir logo'], size: 'rompi' },
 ]
 
+export const modelPrices: Record<string, number> = {
+  regular: 60000,
+  boxy: 85000,
+  oversize: 80000,
+  raglan: 65000,
+  longsleeve: 75000,
+  polo: 100000,
+  formal: 125000,
+  kasual: 110000,
+  pdh: 110000,
+  workshirt: 115000,
+  parka: 190000,
+  coach: 150000,
+  work: 185000,
+  varsity: 195000,
+  bomber: 180000,
+  harrington: 175000,
+  drill: 165000,
+  hoodie: 120000,
+  jersey: 85000,
+  rompi: 100000,
+};
+
+export const formatPrice = (amount: number) => `Rp${amount.toLocaleString('id-ID')}`;
+
+export const modelPrice = (slug: string): number | undefined => modelPrices[slug];
+
+export const categoryStartPrice = (product: { models: readonly (readonly [string, string])[] }): number | undefined => {
+  const prices = product.models.map(([slug]) => modelPrices[slug]).filter((p): p is number => typeof p === 'number');
+  return prices.length ? Math.min(...prices) : undefined;
+};
+
 export const sizes = {
   kaos: { label: 'Kaos, Polo, dan Jersey', measures: [['Panjang badan', '68–82'], ['Lebar dada', '48–62'], ['Panjang lengan', '20–27']] },
   kemeja: { label: 'Kemeja dan PDH', measures: [['Panjang badan', '68–84'], ['Lebar dada', '50–64'], ['Lebar bahu', '44–58'], ['Panjang lengan', '58–68']] },

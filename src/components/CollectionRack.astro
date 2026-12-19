@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { products } from '../catalog';
+import { categoryStartPrice, formatPrice, products } from '../catalog';
 import { modelImage } from '../product-images';
 
 const mockups: Partial<Record<string, readonly [string, number, number, number]>> = {
@@ -57,19 +57,25 @@ const pieces = products.map(product => {
       </div>
     </div>
     <span class="rack-status" data-rack-status role="status"></span>
-    {products.map((product, i) => (
-      <article class="rack-detail" id={`collection-rack-${product.id}`} data-rack-detail hidden={i !== 0}>
-        <div>
-          <p class="eyebrow">Lembar koleksi / {product.number}</p>
-          <h3>{product.name}</h3>
-        </div>
-        <div>
-          <p>{product.description}</p>
-          <p class="rack-models">{product.models.map(([, name]) => name).join(' · ')}</p>
-        </div>
-        <a class="rack-link" href={`/katalog/${product.id}/`}>Lihat katalog {product.name} <span aria-hidden="true">&#8599;</span></a>
-      </article>
-    ))}
+    {products.map((product, i) => {
+      const startPrice = categoryStartPrice(product);
+      return (
+        <article class="rack-detail" id={`collection-rack-${product.id}`} data-rack-detail hidden={i !== 0}>
+          <div>
+            <p class="eyebrow">Lembar koleksi / {product.number}</p>
+            <h3>{product.name}</h3>
+            {startPrice && (
+              <p class="rack-price">Mulai dari <strong>{formatPrice(startPrice)}</strong> <small>/ pcs</small></p>
+            )}
+          </div>
+          <div>
+            <p>{product.description}</p>
+            <p class="rack-models">{product.models.map(([, name]) => name).join(' · ')}</p>
+          </div>
+          <a class="rack-link" href={`/katalog/${product.id}/`}>Lihat katalog {product.name} <span aria-hidden="true">&#8599;</span></a>
+        </article>
+      );
+    })}
   </div>
 </section>
 
@@ -110,6 +116,9 @@ const pieces = products.map(product => {
   .rack-list :global(.rack-choice:hover) .rack-label { color: var(--navy); }
   .rack-detail { display: grid; grid-template-columns: minmax(9.5rem, 1fr) minmax(0, 2fr) auto; align-items: center; gap: .65rem 1.5rem; padding: 1.35rem 0; border-bottom: 1px solid var(--line); }
   .rack-detail h3 { margin-top: .25rem; color: var(--navy); }
+  .rack-price { margin-top: .25rem; font-size: .82rem; color: var(--muted); }
+  .rack-price strong { font-size: .95rem; font-weight: 760; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .rack-price small { font-size: .76rem; color: var(--muted); }
   .rack-detail p:not(.eyebrow) { color: var(--muted); }
   .rack-models { margin-top: .35rem; color: var(--ink) !important; font-size: .86rem; font-weight: 500; }
   .rack-link { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; width: fit-content; color: var(--navy); text-underline-offset: .25em; font-size: .88rem; font-weight: 700; }
