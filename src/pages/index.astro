@@ -730,15 +730,18 @@ function cropStyle({ x, y, width, height }: { x: number; y: number; width: numbe
   }
 
   @media (max-width: 480px) {
+    .home-section { padding-block: 2.65rem; }
+    .editorial-grid { gap: 1.45rem; }
     .note { grid-template-columns: minmax(0, 1fr); }
     .note .note-photo-link { width: min(100%, 220px); }
-    .portfolio-panel--multi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
-    .note--card { padding-top: .65rem; gap: .5rem; }
+    .note:not(.note--card) p:not(.eyebrow) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .86rem; }
+    .portfolio-panel--multi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .note--card { padding-top: .7rem; gap: .5rem; }
     .note--card .note-photo-link { width: 100%; }
-    .note--card .eyebrow { font-size: .6rem; letter-spacing: .08em; }
-    .note--card h3 { font-size: .96rem; line-height: 1.2; margin-top: .2rem; }
-    .note--card p:not(.eyebrow) { font-size: .76rem; line-height: 1.4; }
-    .note--card .note-ig-link { margin-top: .5rem; font-size: .76rem; gap: .3rem; }
+    .note--card .eyebrow { font-size: .58rem; letter-spacing: .07em; }
+    .note--card h3 { font-size: .95rem; line-height: 1.25; margin-top: .2rem; }
+    .note--card p:not(.eyebrow) { display: none; }
+    .note--card .note-ig-link { margin-top: .45rem; font-size: .76rem; gap: .3rem; }
     .studio-preview-stage { padding: .85rem; }
     .studio-preview-stage img { width: min(100%, 175px); }
     .studio-preview-bar, .studio-preview-foot { padding: .6rem .75rem; }

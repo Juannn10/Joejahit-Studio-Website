@@ -31,7 +31,7 @@ const pieces = products.map(product => {
         <h2 id="collection-rack-title">Pilih <em>potongan.</em></h2>
       </div>
       <div class="rack-actions">
-        <a class="button secondary" href="/katalog/">Lihat Katalog <span aria-hidden="true">&#8599;</span></a>
+        <a class="button" href="/katalog/">Lihat Katalog <span aria-hidden="true">&#8599;</span></a>
         <div class="rack-arrows" data-rack-arrows hidden>
           <button type="button" data-step="-1" aria-label="Geser rak ke kiri" aria-controls="collection-rack-scroll"><span aria-hidden="true">&#8592;</span></button>
           <button type="button" data-step="1" aria-label="Geser rak ke kanan" aria-controls="collection-rack-scroll"><span aria-hidden="true">&#8594;</span></button>
@@ -132,6 +132,12 @@ const pieces = products.map(product => {
     100% { transform: rotate(0deg); }
   }
   @media (max-width: 720px) { .rack-detail { grid-template-columns: 1fr; align-items: start; } }
+  @media (max-width: 640px) {
+    .collection-rack { padding-block: 2.5rem; }
+    .rack-models { display: none; }
+    .rack-detail { gap: .55rem; padding: 1.15rem 0; }
+    .rack-detail p:not(.eyebrow):not(.rack-price) { font-size: .88rem; line-height: 1.5; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .rack-preview { transition: none; animation: none !important; }
   }
